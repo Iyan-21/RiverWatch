@@ -72,3 +72,16 @@ th { color: var(--muted); font-weight: 600; }
 .details-grid { display: grid; grid-template-columns: 160px 1fr; gap: .4rem 1rem; margin: 0 0 1rem; }
 .details-grid dt { color: var(--muted); } .details-grid dd { margin: 0; font-weight: 600; }
 .field input[readonly] { background: #f0f4f8; }
+
+/* Increment 3: alerts pipeline */
+.sev { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .8rem; font-weight: 700; }
+.sev.advisory { background: #e8f2fa; color: var(--brand-dark); }
+.sev.warning { background: #fff3d6; color: #8a5a00; }
+.sev.critical { background: #fdecea; color: var(--danger); }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.check { display: flex; align-items: center; gap: .5rem; font-size: .95rem; }
+.msg { white-space: pre-wrap; font: inherit; background: #f3f7fb; border: 1px solid var(--line); border-radius: 8px; padding: .75rem; margin: .5rem 0 1rem; }
+.bars { display: flex; align-items: flex-end; gap: 3px; height: 90px; margin: .5rem 0; border-bottom: 1px solid var(--line); }
+.bar { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.bar span { display: block; width: 100%; min-height: 2px; background: var(--brand); border-radius: 2px 2px 0 0; }
+.reached { color: var(--danger); }

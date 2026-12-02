@@ -84,3 +84,30 @@ If `MAIL_HOST` is empty, the reset link is only printed in the backend console (
 2. Open **Change password**: wrong current password (error), mismatched confirmation (error), then a valid change. Log out and log in with the new password; the old one is rejected.
 3. On the login page click **Forgot password?**, enter your email, open the emailed link, set a new password, and log in with it.
 4. Open the same link again: it is rejected (single use). A link older than 30 minutes is rejected too.
+
+## Increment 3: Rainfall alerts pipeline (Telegram)
+
+Core Must Have features from the SRS, working from the database to the screen:
+
+| Area | What it does | SRS |
+|---|---|---|
+| Rainfall thresholds | Officer adds, edits, deactivates and deletes thresholds (mm over a 1-72 h window, severity Advisory/Warning/Critical) for their own barangay. "Add suggested" creates 30/60/100 mm over 6 h. | FR-008 to FR-011 |
+| Flood zones and households | Officer manages zones. Resident registers one household (zone, address, members, contact) and edits it. | FR-016 to FR-020 |
+| Telegram link | Resident presses "Link Telegram", opens the deep link, presses Start. The bot polls `/start CODE` (code valid 10 minutes, single use). | FR-018 |
+| Forecast check | Every 30 minutes (and on "Check now"), Open-Meteo hourly rain is fetched per barangay, stored as a snapshot and compared with the active thresholds from the current hour. | FR-021 to FR-023 |
+| Alerts | Highest severity wins. No second alert within 3 hours unless it is more severe. The alert keeps a copy of the threshold values. | FR-022, FR-023 |
+| Delivery | One Telegram message per linked household. A failed send is retried after 1 minute, up to 3 attempts, then marked failed. The queue is in the database, so a restart loses nothing. | FR-024, FR-025 |
+| History | Officer sees every alert with per-household delivery results. Residents see their barangay's alerts. | FR-027 to FR-029 |
+
+### Telegram bot (free, 2 minutes)
+1. In Telegram open **@BotFather**, send `/newbot`, choose a name and a username ending in `bot`.
+2. Copy the token it gives you into `backend/.env` as `TELEGRAM_BOT_TOKEN=...` (never commit this file) and restart the backend.
+3. Without a token the app still runs; residents just cannot link Telegram and no messages are sent.
+
+### Try it
+1. Sign in as the officer, open **Thresholds**, press "Add suggested thresholds".
+2. Sign in as a resident, open **My household**, fill the form, press "Link Telegram" and press Start in Telegram.
+3. As the officer press **Check now** on the dashboard. To see an alert without real rain, add a threshold of `0.1` mm over `24` h; if any rain is forecast it fires. Check **Alerts** for the delivery result.
+
+### Tests
+`mvn test` runs `AlertEvaluatorTest` (threshold comparison, highest severity, 3-hour cooldown, stale forecast).

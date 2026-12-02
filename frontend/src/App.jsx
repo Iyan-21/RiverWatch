@@ -9,6 +9,12 @@ import OfficerDashboard from './pages/OfficerDashboard.jsx'
 import OfficerResidents from './pages/OfficerResidents.jsx'
 import AdminDashboard from './pages/AdminDashboard.jsx'
 import AdminOfficers from './pages/AdminOfficers.jsx'
+import ResidentHousehold from './pages/ResidentHousehold.jsx'
+import ResidentAlerts from './pages/ResidentAlerts.jsx'
+import OfficerThresholds from './pages/OfficerThresholds.jsx'
+import OfficerZones from './pages/OfficerZones.jsx'
+import OfficerHouseholds from './pages/OfficerHouseholds.jsx'
+import OfficerAlerts from './pages/OfficerAlerts.jsx'
 import Profile from './pages/Profile.jsx'
 import ChangePassword from './pages/ChangePassword.jsx'
 import ForgotPassword from './pages/ForgotPassword.jsx'
@@ -39,10 +45,16 @@ export default function App() {
           <Route path="change-password" element={<ChangePassword />} />
           <Route element={<RequireRole roles={['RESIDENT']} />}>
             <Route path="resident" element={<ResidentDashboard />} />
+            <Route path="resident/household" element={<ResidentHousehold />} />
+            <Route path="resident/alerts" element={<ResidentAlerts />} />
           </Route>
           <Route element={<RequireRole roles={['OFFICER']} />}>
             <Route path="officer" element={<OfficerDashboard />} />
             <Route path="officer/residents" element={<OfficerResidents />} />
+            <Route path="officer/thresholds" element={<OfficerThresholds />} />
+            <Route path="officer/zones" element={<OfficerZones />} />
+            <Route path="officer/households" element={<OfficerHouseholds />} />
+            <Route path="officer/alerts" element={<OfficerAlerts />} />
           </Route>
           <Route element={<RequireRole roles={['ADMIN']} />}>
             <Route path="admin" element={<AdminDashboard />} />

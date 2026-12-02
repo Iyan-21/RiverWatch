@@ -12,6 +12,8 @@ public class AppProperties {
     private boolean cookieSecure = false;
     private String corsOrigin = "";
     private Admin admin = new Admin();
+    private Telegram telegram = new Telegram();
+    private Forecast forecast = new Forecast();
 
     public static class Admin {
         private String name = "System Administrator";
@@ -23,6 +25,25 @@ public class AppProperties {
         public void setEmail(String email) { this.email = email; }
         public String getPassword() { return password; }
         public void setPassword(String password) { this.password = password; }
+    }
+
+    public static class Telegram {
+        private String botToken = "";
+        private String apiBase = "https://api.telegram.org";
+        public String getBotToken() { return botToken; }
+        public void setBotToken(String v) { this.botToken = v; }
+        public String getApiBase() { return apiBase; }
+        public void setApiBase(String v) { this.apiBase = v; }
+        public boolean enabled() { return botToken != null && !botToken.isBlank(); }
+    }
+
+    public static class Forecast {
+        private String apiBase = "https://api.open-meteo.com";
+        private boolean schedulerEnabled = true;
+        public String getApiBase() { return apiBase; }
+        public void setApiBase(String v) { this.apiBase = v; }
+        public boolean isSchedulerEnabled() { return schedulerEnabled; }
+        public void setSchedulerEnabled(boolean v) { this.schedulerEnabled = v; }
     }
 
     public String getJwtSecret() { return jwtSecret; }
@@ -41,4 +62,8 @@ public class AppProperties {
     public void setCorsOrigin(String v) { this.corsOrigin = v; }
     public Admin getAdmin() { return admin; }
     public void setAdmin(Admin admin) { this.admin = admin; }
+    public Telegram getTelegram() { return telegram; }
+    public void setTelegram(Telegram v) { this.telegram = v; }
+    public Forecast getForecast() { return forecast; }
+    public void setForecast(Forecast v) { this.forecast = v; }
 }

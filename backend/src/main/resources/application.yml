@@ -14,6 +14,10 @@ spring:
       ddl-auto: validate
   flyway:
     enabled: true
+  task:
+    scheduling:
+      pool:
+        size: 4
 
 server:
   port: ${PORT:8080}
@@ -33,3 +37,9 @@ riverwatch:
     name: ${ADMIN_NAME:System Administrator}
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}
+  telegram:
+    bot-token: ${TELEGRAM_BOT_TOKEN:}
+    api-base: ${TELEGRAM_API_BASE:https://api.telegram.org}
+  forecast:
+    api-base: ${OPEN_METEO_BASE:https://api.open-meteo.com}
+    scheduler-enabled: ${FORECAST_SCHEDULER_ENABLED:true}

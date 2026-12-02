@@ -1,0 +1,31 @@
+package com.riverwatch.household;
+
+import com.riverwatch.auth.AuthUser;
+import jakarta.validation.Valid;
+import java.util.List;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+public class HouseholdController {
+    private final HouseholdService service;
+
+    public HouseholdController(HouseholdService service) { this.service = service; }
+
+    @GetMapping("/api/v1/resident/household")
+    public HouseholdResponse get(@AuthenticationPrincipal AuthUser me) { return service.get(me); }
+
+    @PutMapping("/api/v1/resident/household")
+    public HouseholdResponse save(@AuthenticationPrincipal AuthUser me, @Valid @RequestBody HouseholdRequest req) {
+        return service.save(me, req);
+    }
+
+    @PostMapping("/api/v1/resident/household/telegram-link")
+    public HouseholdService.LinkInfo link(@AuthenticationPrincipal AuthUser me) { return service.createLinkCode(me); }
+
+    @DeleteMapping("/api/v1/resident/household/telegram-link")
+    public HouseholdResponse unlink(@AuthenticationPrincipal AuthUser me) { return service.unlink(me); }
+
+    @GetMapping("/api/v1/officer/households")
+    public List<OfficerHouseholdRow> officerList(@AuthenticationPrincipal AuthUser me) { return service.officerList(me); }
+}
