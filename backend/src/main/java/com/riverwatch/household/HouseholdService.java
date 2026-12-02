@@ -110,6 +110,21 @@ public class HouseholdService {
                 h.getVerificationStatus())).toList();
     }
 
+    /** FR-016: an officer verifies or rejects a household of their own barangay. */
+    @Transactional
+    public OfficerHouseholdRow verify(AuthUser me, Long householdId, String status) {
+        if (!"VERIFIED".equals(status) && !"REJECTED".equals(status) && !"PENDING".equals(status)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Status must be VERIFIED, REJECTED or PENDING.");
+        }
+        Household h = repo.findById(householdId).filter(x -> x.getBarangayId().equals(me.barangayId()))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Household not found."));
+        h.setVerificationStatus(status);
+        h.touch();
+        repo.save(h);
+        audit.record(me.userId(), "HOUSEHOLD_" + status, h.getHouseholdName());
+        return officerList(me).stream().filter(r -> r.householdId().equals(householdId)).findFirst().orElseThrow();
+    }
+
     /** Called by the Telegram poller when a user sends "/start CODE". Returns the household name or null. */
     @Transactional
     public String completeLink(String code, long chatId) {

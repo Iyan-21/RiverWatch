@@ -26,6 +26,7 @@ public final class AlertMessageBuilder {
                 + "Forecast rain: " + trim(forecastMm) + " mm in the next " + windowHours + " hours "
                 + "(alert level: " + trim(thresholdMm.doubleValue()) + " mm).\n"
                 + advice + "\n"
+                + "This is based on rainfall forecast data. It is not a flood prediction.\n"
                 + "Issued " + FMT.format(at) + ".";
     }
 

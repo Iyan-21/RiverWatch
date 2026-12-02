@@ -13,13 +13,13 @@ public interface HouseholdRepository extends JpaRepository<Household, Long> {
     long countByZoneId(Long zoneId);
     List<Household> findByBarangayIdOrderByHouseholdNameAsc(Long barangayId);
 
-    /** Households that should receive Telegram alerts for a barangay. */
+    /** Households that should receive Telegram alerts: verified by an officer, linked and notifications on (FR-023). */
     @Query("select h from Household h where h.barangayId = :barangayId and h.notifyEnabled = true "
-            + "and h.telegramChatId is not null and h.verificationStatus <> 'REJECTED'")
+            + "and h.telegramChatId is not null and h.verificationStatus = 'VERIFIED'")
     List<Household> findRecipients(Long barangayId);
 
     @Query("select count(h) from Household h where h.barangayId = :barangayId and h.notifyEnabled = true "
-            + "and h.telegramChatId is not null and h.verificationStatus <> 'REJECTED'")
+            + "and h.telegramChatId is not null and h.verificationStatus = 'VERIFIED'")
     long countRecipients(Long barangayId);
 
     Optional<Household> findByTelegramChatId(Long chatId);

@@ -61,7 +61,8 @@ public class AlertController {
     @GetMapping("/api/v1/resident/alerts")
     @Transactional(readOnly = true)
     public List<ResidentAlertRow> residentList(@AuthenticationPrincipal AuthUser me) {
-        List<Alert> list = alerts.findByBarangayIdOrderByTriggeredAtDesc(me.barangayId(), PageRequest.of(0, 50));
+        List<Alert> list = alerts.findByBarangayIdAndTriggeredAtAfterOrderByTriggeredAtDesc(me.barangayId(),
+                Instant.now().minus(java.time.Duration.ofDays(30)), PageRequest.of(0, 100)); // FR-057: last 30 days
         Map<Long, Boolean> received = new HashMap<>();
         households.findByUserId(me.userId()).ifPresent(h -> {
             List<Long> ids = list.stream().map(Alert::getAlertId).toList();

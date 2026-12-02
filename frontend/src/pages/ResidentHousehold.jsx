@@ -95,6 +95,13 @@ export default function ResidentHousehold() {
         <button className="btn primary" disabled={busy}>{busy ? 'Saving…' : household ? 'Save changes' : 'Register household'}</button>
       </form>
 
+      {household && household.verificationStatus !== 'VERIFIED' && (
+        <div className={`banner ${household.verificationStatus === 'REJECTED' ? 'err' : 'info'}`}>
+          {household.verificationStatus === 'REJECTED'
+            ? 'Your barangay officer rejected this registration. Please correct your details or contact the barangay.'
+            : 'Waiting for your barangay officer to verify your household. You receive alerts after it is verified.'}
+        </div>
+      )}
       {household && (
         <div className="card">
           <h3>Telegram alerts</h3>

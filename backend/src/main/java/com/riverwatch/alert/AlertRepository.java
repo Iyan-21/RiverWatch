@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 public interface AlertRepository extends JpaRepository<Alert, Long> {
     Optional<Alert> findFirstByBarangayIdOrderByTriggeredAtDesc(Long barangayId);
     List<Alert> findByBarangayIdOrderByTriggeredAtDesc(Long barangayId, Pageable page);
+    List<Alert> findByBarangayIdAndTriggeredAtAfterOrderByTriggeredAtDesc(Long barangayId, java.time.Instant after, Pageable page);
     Optional<Alert> findByAlertIdAndBarangayId(Long alertId, Long barangayId);
     List<Alert> findByStatus(String status);
     long countByBarangayId(Long barangayId);

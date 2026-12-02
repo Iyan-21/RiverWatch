@@ -26,6 +26,14 @@ public class HouseholdController {
     @DeleteMapping("/api/v1/resident/household/telegram-link")
     public HouseholdResponse unlink(@AuthenticationPrincipal AuthUser me) { return service.unlink(me); }
 
+    public record VerifyRequest(@jakarta.validation.constraints.NotBlank String status) {}
+
+    @PutMapping("/api/v1/officer/households/{id}/verification")
+    public OfficerHouseholdRow verify(@AuthenticationPrincipal AuthUser me, @PathVariable Long id,
+                                      @Valid @RequestBody VerifyRequest req) {
+        return service.verify(me, id, req.status());
+    }
+
     @GetMapping("/api/v1/officer/households")
     public List<OfficerHouseholdRow> officerList(@AuthenticationPrincipal AuthUser me) { return service.officerList(me); }
 }
