@@ -10,6 +10,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +27,7 @@ public class AlertController {
     public record AlertDetail(AlertRow alert, String message, List<DeliveryRow> deliveries) {}
     public record ResidentAlertRow(Long alertId, String severity, String message, BigDecimal forecastRainfallMm,
                                    int windowHours, Instant triggeredAt, boolean receivedOnTelegram) {}
+    public record AlertPage<T>(List<T> items, int page, int size, long total) {}
 
     private final AlertRepository alerts;
     private final AlertDeliveryRepository deliveries;
@@ -38,11 +41,14 @@ public class AlertController {
 
     @GetMapping("/api/v1/officer/alerts")
     @Transactional(readOnly = true)
-    public List<AlertRow> officerList(@AuthenticationPrincipal AuthUser me,
-                                      @RequestParam(defaultValue = "50") int size) {
+    public AlertPage<AlertRow> officerList(@AuthenticationPrincipal AuthUser me,
+                                           @RequestParam(defaultValue = "0") int page,
+                                           @RequestParam(defaultValue = "50") int size) {
         int n = Math.max(1, Math.min(size, 100));
-        return alerts.findByBarangayIdOrderByTriggeredAtDesc(me.barangayId(), PageRequest.of(0, n)).stream()
-                .map(this::row).toList();
+        Page<Alert> result = alerts.findByBarangayId(me.barangayId(), PageRequest.of(Math.max(0, page), n,
+                Sort.by("triggeredAt").descending()));
+        return new AlertPage<>(result.getContent().stream().map(this::row).toList(), result.getNumber(),
+                result.getSize(), result.getTotalElements());
     }
 
     @GetMapping("/api/v1/officer/alerts/{id}")
@@ -60,9 +66,14 @@ public class AlertController {
 
     @GetMapping("/api/v1/resident/alerts")
     @Transactional(readOnly = true)
-    public List<ResidentAlertRow> residentList(@AuthenticationPrincipal AuthUser me) {
-        List<Alert> list = alerts.findByBarangayIdAndTriggeredAtAfterOrderByTriggeredAtDesc(me.barangayId(),
-                Instant.now().minus(java.time.Duration.ofDays(30)), PageRequest.of(0, 100)); // FR-057: last 30 days
+    public AlertPage<ResidentAlertRow> residentList(@AuthenticationPrincipal AuthUser me,
+                                                    @RequestParam(defaultValue = "0") int page,
+                                                    @RequestParam(defaultValue = "50") int size) {
+        int n = Math.max(1, Math.min(size, 100));
+        Page<Alert> result = alerts.findByBarangayIdAndTriggeredAtAfter(me.barangayId(),
+                Instant.now().minus(java.time.Duration.ofDays(30)), PageRequest.of(Math.max(0, page), n,
+                        Sort.by("triggeredAt").descending())); // FR-057: last 30 days
+        List<Alert> list = result.getContent();
         Map<Long, Boolean> received = new HashMap<>();
         households.findByUserId(me.userId()).ifPresent(h -> {
             List<Long> ids = list.stream().map(Alert::getAlertId).toList();
@@ -72,9 +83,10 @@ public class AlertController {
                 }
             }
         });
-        return list.stream().map(a -> new ResidentAlertRow(a.getAlertId(), a.getSeverity().name(), a.getMessage(),
+        List<ResidentAlertRow> rows = list.stream().map(a -> new ResidentAlertRow(a.getAlertId(), a.getSeverity().name(), a.getMessage(),
                 a.getForecastRainfallMm(), a.getWindowHours(), a.getTriggeredAt(),
                 received.getOrDefault(a.getAlertId(), false))).toList();
+        return new AlertPage<>(rows, result.getNumber(), result.getSize(), result.getTotalElements());
     }
 
     private AlertRow row(Alert a) {
