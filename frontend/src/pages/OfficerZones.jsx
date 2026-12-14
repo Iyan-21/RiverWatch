@@ -11,6 +11,9 @@ export default function OfficerZones() {
   const [editId, setEditId] = useState(null)
   const [errors, setErrors] = useState({})
   const [message, setMessage] = useState('')
+  const [ok, setOk] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [action, setAction] = useState('')
 
   const load = useCallback(() => api('/officer/zones').then(setList).catch((e) => setMessage(e.message)), [])
   useEffect(() => { load() }, [load])
@@ -18,18 +21,18 @@ export default function OfficerZones() {
   async function submit(e) {
     e.preventDefault()
     if (!form.name.trim()) { setErrors({ name: 'Zone name is required.' }); return }
-    setErrors({}); setMessage('')
+    setErrors({}); setMessage(''); setOk(''); setBusy(true)
     try {
       if (editId) await api(`/officer/zones/${editId}`, { method: 'PUT', body: form })
       else await api('/officer/zones', { method: 'POST', body: form })
-      setForm(EMPTY); setEditId(null); load()
-    } catch (err) { setErrors(err.fieldErrors || {}); setMessage(err.message) }
+      setForm(EMPTY); setEditId(null); setOk(editId ? 'Zone updated.' : 'Zone added.'); load()
+    } catch (err) { setErrors(err.fieldErrors || {}); setMessage(err.message) } finally { setBusy(false) }
   }
 
   async function remove(z) {
     if (!window.confirm(`Delete zone "${z.name}"?`)) return
-    setMessage('')
-    try { await api(`/officer/zones/${z.zoneId}`, { method: 'DELETE' }); load() } catch (err) { setMessage(err.message) }
+    setMessage(''); setOk(''); setAction(String(z.zoneId))
+    try { await api(`/officer/zones/${z.zoneId}`, { method: 'DELETE' }); setOk('Zone deleted.'); load() } catch (err) { setMessage(err.message) } finally { setAction('') }
   }
 
   if (!list) return message ? <div className="banner err">{message}</div> : <p className="muted">Loading…</p>
@@ -37,6 +40,7 @@ export default function OfficerZones() {
     <>
       <h2>Flood zones</h2>
       <p className="muted">Residents choose one of these zones when they register their household.</p>
+      {ok && <div className="banner ok" role="status">{ok}</div>}
       {message && <div className="banner err" role="alert">{message}</div>}
       <div className="card">
         <table>
@@ -44,8 +48,8 @@ export default function OfficerZones() {
           <tbody>{list.map((z) => (
             <tr key={z.zoneId}><td>{z.name}</td><td>{cap(z.riskLevel)}</td>
               <td className="actions">
-                <button className="btn ghost" onClick={() => { setEditId(z.zoneId); setForm({ name: z.name, riskLevel: z.riskLevel }) }}>Edit</button>
-                <button className="btn danger" onClick={() => remove(z)}>Delete</button>
+                <button className="btn ghost" disabled={busy || !!action} onClick={() => { setEditId(z.zoneId); setForm({ name: z.name, riskLevel: z.riskLevel }) }}>Edit</button>
+                <button className="btn danger" disabled={busy || !!action} onClick={() => remove(z)}>{action === String(z.zoneId) ? 'Deleting…' : 'Delete'}</button>
               </td></tr>
           ))}</tbody>
         </table>
@@ -61,8 +65,8 @@ export default function OfficerZones() {
           </select>
         </Field>
         <div className="actions">
-          <button className="btn primary">{editId ? 'Save changes' : 'Add zone'}</button>
-          {editId && <button type="button" className="btn ghost" onClick={() => { setEditId(null); setForm(EMPTY) }}>Cancel</button>}
+          <button className="btn primary" disabled={busy || !!action}>{busy ? 'Saving…' : editId ? 'Save changes' : 'Add zone'}</button>
+          {editId && <button type="button" className="btn ghost" disabled={busy || !!action} onClick={() => { setEditId(null); setForm(EMPTY) }}>Cancel</button>}
         </div>
       </form>
     </>

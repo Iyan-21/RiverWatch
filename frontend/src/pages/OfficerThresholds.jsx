@@ -13,6 +13,7 @@ export default function OfficerThresholds() {
   const [message, setMessage] = useState('')
   const [ok, setOk] = useState('')
   const [busy, setBusy] = useState(false)
+  const [busyAction, setBusyAction] = useState('')
 
   const load = useCallback(() => api('/officer/thresholds').then(setList).catch((e) => setMessage(e.message)), [])
   useEffect(() => { load() }, [load])
@@ -50,22 +51,23 @@ export default function OfficerThresholds() {
   }
 
   async function toggle(t) {
-    setMessage(''); setOk('')
+    setMessage(''); setOk(''); setBusyAction(`toggle-${t.thresholdId}`)
     try {
       await api(`/officer/thresholds/${t.thresholdId}`, { method: 'PUT', body: { name: t.name, rainfallMm: t.rainfallMm, windowHours: t.windowHours, severity: t.severity, active: !t.active } })
+      setOk(`Threshold ${t.active ? 'deactivated' : 'activated'}.`)
       load()
-    } catch (err) { setMessage(err.message) }
+    } catch (err) { setMessage(err.message) } finally { setBusyAction('') }
   }
 
   async function remove(t) {
     if (!window.confirm(`Delete "${t.name}"? Past alerts keep their own record.`)) return
-    setMessage(''); setOk('')
-    try { await api(`/officer/thresholds/${t.thresholdId}`, { method: 'DELETE' }); load() } catch (err) { setMessage(err.message) }
+    setMessage(''); setOk(''); setBusyAction(`delete-${t.thresholdId}`)
+    try { await api(`/officer/thresholds/${t.thresholdId}`, { method: 'DELETE' }); setOk('Threshold deleted.'); load() } catch (err) { setMessage(err.message) } finally { setBusyAction('') }
   }
 
   async function suggested() {
-    setMessage(''); setOk('')
-    try { await api('/officer/thresholds/suggested', { method: 'POST' }); setOk('Suggested thresholds added.'); load() } catch (err) { setMessage(err.message) }
+    setMessage(''); setOk(''); setBusyAction('suggested')
+    try { await api('/officer/thresholds/suggested', { method: 'POST' }); setOk('Suggested thresholds added.'); load() } catch (err) { setMessage(err.message) } finally { setBusyAction('') }
   }
 
   if (!list) return message ? <div className="banner err">{message}</div> : <p className="muted">Loading…</p>
@@ -79,7 +81,7 @@ export default function OfficerThresholds() {
         {list.length === 0 ? (
           <>
             <p className="muted">You have no thresholds yet, so no alerts will be sent.</p>
-            <button className="btn primary" onClick={suggested}>Add suggested thresholds (30 / 60 / 100 mm in 6 h)</button>
+            <button className="btn primary" disabled={!!busyAction} onClick={suggested}>{busyAction === 'suggested' ? 'Adding…' : 'Add suggested thresholds (30 / 60 / 100 mm in 6 h)'}</button>
           </>
         ) : (
           <table>
@@ -89,9 +91,9 @@ export default function OfficerThresholds() {
                 <td>{t.name}</td><td>{t.rainfallMm} mm</td><td>{t.windowHours} h</td><td><Severity value={t.severity} /></td>
                 <td>{t.active ? 'Active' : <span className="muted">Inactive</span>}</td>
                 <td className="actions">
-                  <button className="btn ghost" onClick={() => edit(t)}>Edit</button>
-                  <button className="btn ghost" onClick={() => toggle(t)}>{t.active ? 'Deactivate' : 'Activate'}</button>
-                  <button className="btn danger" onClick={() => remove(t)}>Delete</button>
+                  <button className="btn ghost" disabled={busy || !!busyAction} onClick={() => edit(t)}>Edit</button>
+                  <button className="btn ghost" disabled={busy || !!busyAction} onClick={() => toggle(t)}>{busyAction === `toggle-${t.thresholdId}` ? 'Saving…' : t.active ? 'Deactivate' : 'Activate'}</button>
+                  <button className="btn danger" disabled={busy || !!busyAction} onClick={() => remove(t)}>{busyAction === `delete-${t.thresholdId}` ? 'Deleting…' : 'Delete'}</button>
                 </td>
               </tr>
             ))}</tbody>

@@ -4,13 +4,14 @@ import { api } from '../api.js'
 export default function AdminOfficers() {
   const [list, setList] = useState(null)
   const [error, setError] = useState('')
+  const [busyId, setBusyId] = useState(null)
   const load = useCallback(() => api('/admin/officers/pending').then(setList).catch((e) => setError(e.message)), [])
   useEffect(() => { load() }, [load])
 
   async function decide(id, action) {
-    setError('')
+    setError(''); setBusyId(id)
     try { await api(`/admin/officers/${id}/${action}`, { method: 'POST' }); await load() }
-    catch (e) { setError(e.message); load() }
+    catch (e) { setError(e.message); load() } finally { setBusyId(null) }
   }
 
   if (!list) return error ? <div className="banner err">{error}</div> : <p className="muted">Loading…</p>
@@ -28,8 +29,8 @@ export default function AdminOfficers() {
                   <td>{o.fullName}</td><td>{o.email}</td><td>{o.phoneNumber}</td>
                   <td>{o.barangay?.name}, {o.barangay?.cityMunicipality}</td>
                   <td className="actions">
-                    <button className="btn primary" onClick={() => decide(o.userId, 'approve')}>Approve</button>
-                    <button className="btn danger" onClick={() => decide(o.userId, 'reject')}>Reject</button>
+                    <button className="btn primary" disabled={busyId !== null} onClick={() => decide(o.userId, 'approve')}>{busyId === o.userId ? 'Saving…' : 'Approve'}</button>
+                    <button className="btn danger" disabled={busyId !== null} onClick={() => decide(o.userId, 'reject')}>{busyId === o.userId ? 'Saving…' : 'Reject'}</button>
                   </td>
                 </tr>
               ))}
