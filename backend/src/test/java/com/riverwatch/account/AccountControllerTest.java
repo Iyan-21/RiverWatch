@@ -82,7 +82,8 @@ class AccountControllerTest {
                 .thenReturn(new UserResponse(7L, "A Resident", "resident@example.com", "09171234567", "RESIDENT", "ACTIVE",
                         new UserResponse.BarangayInfo(1L, "Test", "Cebu")));
         mvc.perform(get("/api/v1/profile").with(asUser(7)))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.userId").value(7));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.userId").value(7))
+                .andExpect(jsonPath("$.passwordHash").doesNotExist());
         verify(accounts).getProfile(7L);
     }
 
@@ -111,5 +112,12 @@ class AccountControllerTest {
         mvc.perform(get("/api/v1/profile/999").with(asUser(7)))
                 .andExpect(status().isNotFound());
         verifyNoInteractions(accounts);
+    }
+
+    @Test
+    void residentCannotCallOfficerEndpointEvenWhenCallingTheApiDirectly() throws Exception {
+        mvc.perform(get("/api/v1/officer/thresholds").with(asUser(7)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403));
     }
 }
