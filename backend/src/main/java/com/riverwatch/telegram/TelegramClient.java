@@ -67,9 +67,11 @@ public class TelegramClient {
             if (r.path("ok").asBoolean()) return new SendResult(true, false, null);
             int code = r.path("error_code").asInt();
             String desc = r.path("description").asText("Telegram refused the message");
+            log.warn("Telegram sendMessage was rejected with status {}", code);
             // 400/403 (blocked the bot, chat not found) will never succeed on retry; 429 and others may.
             return new SendResult(false, code == 400 || code == 403, truncate(desc));
         } catch (Exception e) {
+            log.warn("Telegram sendMessage failed: {}", e.getClass().getSimpleName());
             return new SendResult(false, false, truncate("Network error: " + e.getClass().getSimpleName()));
         }
     }
