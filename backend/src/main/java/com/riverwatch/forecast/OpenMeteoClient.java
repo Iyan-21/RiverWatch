@@ -15,11 +15,14 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /** FR-021: hourly precipitation forecast from Open-Meteo (free, no API key). */
 @Component
 public class OpenMeteoClient {
+    private static final Logger log = LoggerFactory.getLogger(OpenMeteoClient.class);
     public record Hourly(List<Instant> times, List<Double> precipitationMm) {}
 
     public static class ForecastUnavailableException extends Exception {
@@ -43,6 +46,7 @@ public class OpenMeteoClient {
                 try { Thread.sleep(1500); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); break; }
             }
         }
+        log.warn("Open-Meteo request failed after retries: {}", last == null ? "unknown error" : last.getMessage());
         throw last;
     }
 
