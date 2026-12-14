@@ -2,8 +2,8 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { HOME, useAuth } from '../auth/AuthContext.jsx'
 
 const NAV = {
-  RESIDENT: [['Dashboard', HOME.RESIDENT], ['My profile', '/app/profile'], ['Change password', '/app/change-password']],
-  OFFICER: [['Dashboard', HOME.OFFICER], ['Residents', '/app/officer/residents'], ['My profile', '/app/profile'], ['Change password', '/app/change-password']],
+  RESIDENT: [['Dashboard', HOME.RESIDENT], ['My household', '/app/resident/household'], ['Alerts', '/app/resident/alerts'], ['My profile', '/app/profile'], ['Change password', '/app/change-password']],
+  OFFICER: [['Dashboard', HOME.OFFICER], ['Thresholds', '/app/officer/thresholds'], ['Alerts', '/app/officer/alerts'], ['Households', '/app/officer/households'], ['Zones', '/app/officer/zones'], ['Residents', '/app/officer/residents'], ['My profile', '/app/profile'], ['Change password', '/app/change-password']],
   ADMIN: [['Dashboard', HOME.ADMIN], ['Officer approvals', '/app/admin/officers'], ['My profile', '/app/profile'], ['Change password', '/app/change-password']],
 }
 const ROLE_LABEL = { RESIDENT: 'Household Resident', OFFICER: 'BDRRM Officer', ADMIN: 'System Administrator' }

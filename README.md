@@ -84,3 +84,45 @@ If `MAIL_HOST` is empty, the reset link is only printed in the backend console (
 2. Open **Change password**: wrong current password (error), mismatched confirmation (error), then a valid change. Log out and log in with the new password; the old one is rejected.
 3. On the login page click **Forgot password?**, enter your email, open the emailed link, set a new password, and log in with it.
 4. Open the same link again: it is rejected (single use). A link older than 30 minutes is rejected too.
+
+## Increment 3: Rainfall alerts pipeline (Telegram)
+
+Core Must Have features from the SRS, working from the database to the screen:
+
+| Area | What it does | SRS |
+|---|---|---|
+| Rainfall thresholds | Officer adds, edits, deactivates and deletes thresholds (mm over a 1-72 h window, severity Advisory/Warning/Critical) for their own barangay. "Add suggested" creates 30/60/100 mm over 6 h. | FR-008 to FR-011 |
+| Households | Resident registers one household (zone, address, members, contact), edits it and can switch alerts on or off. The officer verifies or rejects it; only verified households get alerts. | FR-013, FR-015, FR-016 |
+| Telegram link | Resident presses "Link Telegram", opens the deep link, presses Start. The bot polls `/start CODE` (code valid 10 minutes, single use). | FR-014 |
+| Flood zones | Officer adds, edits and deletes zones (name and risk level) that residents choose from. | FR-050 (partly) |
+| Forecast check | Every 30 minutes (and on "Check now"), Open-Meteo hourly rain is fetched per barangay, stored as a snapshot and compared with the active thresholds from the current hour. | FR-019 to FR-021 |
+| Alerts | An alert record stores the threshold, snapshot, severity, forecast total and time. Highest severity wins. No second alert within 3 hours unless it is more severe. A forecast older than 2 hours is marked stale. | FR-020, FR-022, FR-025, FR-027 |
+| Delivery | One Telegram message per linked household. A failed send is retried after 1 minute, up to 3 attempts, then marked failed. The queue is in the database, so a restart loses nothing. | FR-023, FR-026 |
+| History | Officer sees every alert with per-household delivery results. Residents see their barangay's alerts. | FR-054, FR-056, FR-057 |
+
+### Telegram bot (free, 2 minutes)
+1. In Telegram open **@BotFather**, send `/newbot`, choose a name and a username ending in `bot`.
+2. Copy the token it gives you into `backend/.env` as `TELEGRAM_BOT_TOKEN=...` (never commit this file) and restart the backend.
+3. Without a token the app still runs; residents just cannot link Telegram and no messages are sent.
+
+### Try it
+1. Sign in as the officer, open **Thresholds**, press "Add suggested thresholds".
+2. Sign in as a resident, open **My household**, fill the form, press "Link Telegram" and press Start in Telegram. Then, as the officer, open **Households** and press **Verify**.
+3. As the officer press **Check now** on the dashboard. To see an alert without real rain, add a threshold of `0.1` mm over `24` h; if any rain is forecast it fires. Check **Alerts** for the delivery result.
+
+### Not in this increment
+The personal evacuation check-in link inside the alert (part of FR-024), alert history search and export (FR-055, FR-058), the audit log viewer (FR-059), zone map positions (FR-050) and everything in Features 3.5 to 3.7 are planned for Increment 4.
+
+### Tests
+`mvn test` runs `AlertEvaluatorTest` (threshold comparison, highest severity, 3-hour cooldown, stale forecast).
+
+## Backend tests
+
+From the repository root, run the backend test suite with:
+
+```bash
+cd backend
+mvn test
+```
+
+The test suite does not require a running PostgreSQL server or external API credentials.

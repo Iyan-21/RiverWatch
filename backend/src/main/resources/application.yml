@@ -14,6 +14,10 @@ spring:
       ddl-auto: validate
   flyway:
     enabled: true
+  task:
+    scheduling:
+      pool:
+        size: 4
 
 server:
   port: ${PORT:8080}
@@ -28,8 +32,14 @@ riverwatch:
   max-failed-logins: 5
   lock-minutes: 15
   cookie-secure: ${COOKIE_SECURE:false}
-  cors-origin: ${CORS_ORIGIN:}
+  cors-origin: ${FRONTEND_ORIGIN:http://localhost:5173}
   admin:
     name: ${ADMIN_NAME:System Administrator}
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}
+  telegram:
+    bot-token: ${TELEGRAM_BOT_TOKEN:}
+    api-base: ${TELEGRAM_API_BASE:https://api.telegram.org}
+  forecast:
+    api-base: ${OPEN_METEO_BASE:https://api.open-meteo.com}
+    scheduler-enabled: ${FORECAST_SCHEDULER_ENABLED:true}
