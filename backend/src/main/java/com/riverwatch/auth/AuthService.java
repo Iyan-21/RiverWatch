@@ -18,6 +18,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AuthService {
@@ -51,6 +52,7 @@ public class AuthService {
 
     // ---------------------------------------------------------------- registration (FR-001, FR-002)
 
+    @Transactional
     public UserResponse register(RegisterRequest req, Role role) {
         if (role == Role.ADMIN) throw new IllegalArgumentException("Administrators cannot self-register.");
         String email = req.email().trim().toLowerCase();
@@ -83,6 +85,8 @@ public class AuthService {
 
     // ---------------------------------------------------------------- login (FR-004, NFR-S04)
 
+    // Failed-login counters and lock events must commit even when login returns an API error.
+    @Transactional(noRollbackFor = ApiException.class)
     public Session login(LoginRequest req) {
         String email = req.email().trim().toLowerCase();
         UserAccount user = users.findByEmailIgnoreCase(email).orElse(null);
@@ -137,6 +141,7 @@ public class AuthService {
 
     // ---------------------------------------------------------------- refresh and logout (NFR-S03)
 
+    @Transactional(noRollbackFor = ApiException.class)
     public Session refresh(String rawRefresh) {
         if (rawRefresh == null || rawRefresh.isBlank()) throw expired();
         UserSession session = sessions.findByRefreshTokenHash(sha256(rawRefresh)).orElseThrow(this::expired);
@@ -155,6 +160,7 @@ public class AuthService {
     }
 
     /** Ends the session identified by the refresh cookie and/or the access token's session id. */
+    @Transactional
     public void logout(String rawRefresh, UUID accessSessionId) {
         if (rawRefresh != null && !rawRefresh.isBlank()) {
             sessions.findByRefreshTokenHash(sha256(rawRefresh)).ifPresent(this::revoke);
@@ -172,6 +178,7 @@ public class AuthService {
         }
     }
 
+    @Transactional(readOnly = true)
     public UserResponse currentUser(Long userId) {
         return UserResponse.of(users.findById(userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Session expired.")));
