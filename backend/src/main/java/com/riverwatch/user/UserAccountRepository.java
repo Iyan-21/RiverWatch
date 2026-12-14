@@ -1,6 +1,5 @@
 package com.riverwatch.user;
 
-import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -12,7 +11,7 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
 
     boolean existsByEmailIgnoreCase(String email);
 
-    List<UserAccount> findByRoleAndAccountStatusOrderByCreatedAtAsc(Role role, AccountStatus status);
+    Page<UserAccount> findByRoleAndAccountStatus(Role role, AccountStatus status, Pageable pageable);
 
     long countByRoleAndAccountStatus(Role role, AccountStatus status);
 

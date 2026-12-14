@@ -12,6 +12,9 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -99,15 +102,16 @@ public class HouseholdService {
 
     /** Officer view of the barangay's households (FR-020). Read-only. */
     @Transactional(readOnly = true)
-    public List<OfficerHouseholdRow> officerList(AuthUser me) {
+    public OfficerHouseholdPage officerList(AuthUser me, int page, int size) {
+        int pageNumber = Math.max(0, page);
+        int pageSize = Math.min(100, Math.max(1, size));
         Map<Long, String> zoneNames = new java.util.HashMap<>();
         zones.findByBarangayIdOrderByNameAsc(me.barangayId()).forEach(z -> zoneNames.put(z.getZoneId(), z.getName()));
-        return repo.findByBarangayIdOrderByHouseholdNameAsc(me.barangayId()).stream().map(h -> new OfficerHouseholdRow(
-                h.getHouseholdId(), h.getHouseholdName(),
-                users.findById(h.getUserId()).map(u -> u.getFullName()).orElse("-"),
-                h.getAddressDescription(), zoneNames.getOrDefault(h.getZoneId(), "-"), h.getMemberCount(),
-                h.getContactNumber(), h.getTelegramChatId() != null, h.isNotifyEnabled(),
-                h.getVerificationStatus())).toList();
+        Page<Household> result = repo.findByBarangayId(me.barangayId(),
+                PageRequest.of(pageNumber, pageSize, Sort.by("householdName").ascending()));
+        List<OfficerHouseholdRow> items = result.getContent().stream().map(h -> officerRow(h, zoneNames)).toList();
+        return new OfficerHouseholdPage(items, result.getNumber(), result.getSize(), result.getTotalElements(),
+                repo.countRecipients(me.barangayId()));
     }
 
     /** FR-016: an officer verifies or rejects a household of their own barangay. */
@@ -122,7 +126,9 @@ public class HouseholdService {
         h.touch();
         repo.save(h);
         audit.record(me.userId(), "HOUSEHOLD_" + status, h.getHouseholdName());
-        return officerList(me).stream().filter(r -> r.householdId().equals(householdId)).findFirst().orElseThrow();
+        Map<Long, String> zoneNames = new java.util.HashMap<>();
+        zones.findByBarangayIdOrderByNameAsc(me.barangayId()).forEach(z -> zoneNames.put(z.getZoneId(), z.getName()));
+        return officerRow(h, zoneNames);
     }
 
     /** Called by the Telegram poller when a user sends "/start CODE". Returns the household name or null. */
@@ -150,5 +156,12 @@ public class HouseholdService {
         return new HouseholdResponse(h.getHouseholdId(), h.getHouseholdName(), h.getAddressDescription(), h.getZoneId(),
                 zoneName, h.getMemberCount(), h.getContactNumber(), h.isNotifyEnabled(),
                 h.getTelegramChatId() != null, h.getVerificationStatus(), h.getUpdatedAt());
+    }
+
+    private OfficerHouseholdRow officerRow(Household h, Map<Long, String> zoneNames) {
+        return new OfficerHouseholdRow(h.getHouseholdId(), h.getHouseholdName(),
+                users.findById(h.getUserId()).map(u -> u.getFullName()).orElse("-"),
+                h.getAddressDescription(), zoneNames.getOrDefault(h.getZoneId(), "-"), h.getMemberCount(),
+                h.getContactNumber(), h.getTelegramChatId() != null, h.isNotifyEnabled(), h.getVerificationStatus());
     }
 }
