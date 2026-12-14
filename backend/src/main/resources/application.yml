@@ -32,7 +32,7 @@ riverwatch:
   max-failed-logins: 5
   lock-minutes: 15
   cookie-secure: ${COOKIE_SECURE:false}
-  cors-origin: ${CORS_ORIGIN:}
+  cors-origin: ${FRONTEND_ORIGIN:http://localhost:5173}
   admin:
     name: ${ADMIN_NAME:System Administrator}
     email: ${ADMIN_EMAIL:}

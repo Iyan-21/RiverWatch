@@ -115,3 +115,14 @@ The personal evacuation check-in link inside the alert (part of FR-024), alert h
 
 ### Tests
 `mvn test` runs `AlertEvaluatorTest` (threshold comparison, highest severity, 3-hour cooldown, stale forecast).
+
+## Backend tests
+
+From the repository root, run the backend test suite with:
+
+```bash
+cd backend
+mvn test
+```
+
+The test suite does not require a running PostgreSQL server or external API credentials.

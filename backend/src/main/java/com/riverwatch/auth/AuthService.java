@@ -56,7 +56,7 @@ public class AuthService {
         String email = req.email().trim().toLowerCase();
         if (users.existsByEmailIgnoreCase(email)) throw duplicateEmail();
         Barangay barangay = barangays.findById(req.barangayId()).orElseThrow(() ->
-                new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "Please correct the highlighted fields.",
+                new ApiException(HttpStatus.BAD_REQUEST, "Please correct the highlighted fields.",
                         Map.of("barangayId", "Selected barangay does not exist.")));
 
         UserAccount u = new UserAccount();

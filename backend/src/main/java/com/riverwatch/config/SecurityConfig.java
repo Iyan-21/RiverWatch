@@ -73,7 +73,7 @@ public class SecurityConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         if (props.getCorsOrigin() != null && !props.getCorsOrigin().isBlank()) {
             CorsConfiguration c = new CorsConfiguration();
-            c.setAllowedOrigins(List.of(props.getCorsOrigin().split(",")));
+            c.setAllowedOrigins(List.of(props.getCorsOrigin().trim()));
             c.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
             c.setAllowedHeaders(List.of("Authorization", "Content-Type"));
             c.setAllowCredentials(true);
