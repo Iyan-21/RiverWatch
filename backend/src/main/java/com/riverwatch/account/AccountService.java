@@ -80,13 +80,13 @@ public class AccountService {
     public void changePassword(AuthUser me, ChangePasswordRequest req) {
         UserAccount u = load(me.userId());
         if (!req.newPassword().equals(req.confirmPassword())) {
-            throw fieldError(HttpStatus.UNPROCESSABLE_ENTITY, "confirmPassword", "Passwords do not match.");
+            throw fieldError(HttpStatus.BAD_REQUEST, "confirmPassword", "Passwords do not match.");
         }
         if (!encoder.matches(req.currentPassword(), u.getPasswordHash())) {
-            throw fieldError(HttpStatus.UNPROCESSABLE_ENTITY, "currentPassword", "Current password is incorrect.");
+            throw fieldError(HttpStatus.BAD_REQUEST, "currentPassword", "Current password is incorrect.");
         }
         if (encoder.matches(req.newPassword(), u.getPasswordHash())) {
-            throw fieldError(HttpStatus.UNPROCESSABLE_ENTITY, "newPassword",
+            throw fieldError(HttpStatus.BAD_REQUEST, "newPassword",
                     "New password must be different from the current password.");
         }
         u.setPasswordHash(encoder.encode(req.newPassword()));
@@ -124,7 +124,7 @@ public class AccountService {
     @Transactional
     public void resetPassword(ResetPasswordRequest req) {
         if (!req.newPassword().equals(req.confirmPassword())) {
-            throw fieldError(HttpStatus.UNPROCESSABLE_ENTITY, "confirmPassword", "Passwords do not match.");
+            throw fieldError(HttpStatus.BAD_REQUEST, "confirmPassword", "Passwords do not match.");
         }
         String hash = TokenUtil.sha256(req.token());
         PasswordResetToken token = usableToken(req.token());
