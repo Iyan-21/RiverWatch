@@ -2,7 +2,6 @@ package com.riverwatch.household;
 
 import com.riverwatch.auth.AuthUser;
 import jakarta.validation.Valid;
-import java.util.List;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,5 +34,9 @@ public class HouseholdController {
     }
 
     @GetMapping("/api/v1/officer/households")
-    public List<OfficerHouseholdRow> officerList(@AuthenticationPrincipal AuthUser me) { return service.officerList(me); }
+    public OfficerHouseholdPage officerList(@AuthenticationPrincipal AuthUser me,
+                                            @RequestParam(defaultValue = "0") int page,
+                                            @RequestParam(defaultValue = "25") int size) {
+        return service.officerList(me, page, size);
+    }
 }
