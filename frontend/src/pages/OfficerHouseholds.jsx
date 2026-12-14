@@ -4,12 +4,17 @@ import { api } from '../api.js'
 export default function OfficerHouseholds() {
   const [rows, setRows] = useState(null)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [busy, setBusy] = useState(false)
   const load = useCallback(() => api('/officer/households').then(setRows).catch((e) => setError(e.message)), [])
   useEffect(() => { load() }, [load])
 
   async function verify(r, status) {
-    setError('')
-    try { await api(`/officer/households/${r.householdId}/verification`, { method: 'PUT', body: { status } }); load() } catch (e) { setError(e.message) }
+    setError(''); setNotice(''); setBusy(true)
+    try {
+      await api(`/officer/households/${r.householdId}/verification`, { method: 'PUT', body: { status } })
+      setNotice(`Household ${status.toLowerCase()}.`); load()
+    } catch (e) { setError(e.message) } finally { setBusy(false) }
   }
   if (!rows && error) return <div className="banner err">{error}</div>
   if (!rows) return <p className="muted">Loading…</p>
@@ -17,6 +22,7 @@ export default function OfficerHouseholds() {
   return (
     <>
       <h2>Registered households</h2>
+      {notice && <div className="banner ok" role="status">{notice}</div>}
       {error && <div className="banner err" role="alert">{error}</div>}
       <p className="muted">{rows.length} household(s) · {linked} will receive Telegram alerts (verified, linked, alerts on)</p>
       <div className="card">
@@ -31,8 +37,8 @@ export default function OfficerHouseholds() {
                 <td>
                   <div>{r.verificationStatus === 'VERIFIED' ? 'Verified' : r.verificationStatus === 'REJECTED' ? 'Rejected' : 'Pending'}</div>
                   <div className="actions">
-                    {r.verificationStatus !== 'VERIFIED' && <button className="btn ghost" onClick={() => verify(r, 'VERIFIED')}>Verify</button>}
-                    {r.verificationStatus !== 'REJECTED' && <button className="btn danger" onClick={() => verify(r, 'REJECTED')}>Reject</button>}
+                    {r.verificationStatus !== 'VERIFIED' && <button className="btn ghost" disabled={busy} onClick={() => verify(r, 'VERIFIED')}>{busy ? 'Saving…' : 'Verify'}</button>}
+                    {r.verificationStatus !== 'REJECTED' && <button className="btn danger" disabled={busy} onClick={() => verify(r, 'REJECTED')}>{busy ? 'Saving…' : 'Reject'}</button>}
                   </div>
                 </td>
               </tr>

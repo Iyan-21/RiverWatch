@@ -13,6 +13,7 @@ export default function ResidentHousehold() {
   const [message, setMessage] = useState('')
   const [ok, setOk] = useState('')
   const [busy, setBusy] = useState(false)
+  const [linkBusy, setLinkBusy] = useState(false)
   const [link, setLink] = useState(null)
 
   const fill = (h) => setForm({ householdName: h.householdName, addressDescription: h.addressDescription, zoneId: String(h.zoneId),
@@ -54,13 +55,14 @@ export default function ResidentHousehold() {
   }
 
   async function startLink() {
-    setMessage('')
-    try { setLink(await api('/resident/household/telegram-link', { method: 'POST' })) } catch (err) { setMessage(err.message) }
+    setMessage(''); setLinkBusy(true)
+    try { setLink(await api('/resident/household/telegram-link', { method: 'POST' })) } catch (err) { setMessage(err.message) } finally { setLinkBusy(false) }
   }
 
   async function unlink() {
     if (!window.confirm('Stop receiving alerts on Telegram?')) return
-    try { setHousehold(await api('/resident/household/telegram-link', { method: 'DELETE' })); setLink(null) } catch (err) { setMessage(err.message) }
+    setLinkBusy(true)
+    try { setHousehold(await api('/resident/household/telegram-link', { method: 'DELETE' })); setLink(null) } catch (err) { setMessage(err.message) } finally { setLinkBusy(false) }
   }
 
   if (!loaded) return <p className="muted">Loading…</p>
@@ -108,12 +110,12 @@ export default function ResidentHousehold() {
           {household.telegramLinked ? (
             <>
               <p>Telegram is linked. {household.notifyEnabled ? 'You will receive alerts there.' : 'Alerts are switched off above.'}</p>
-              <button className="btn danger" onClick={unlink}>Unlink Telegram</button>
+              <button className="btn danger" disabled={linkBusy} onClick={unlink}>{linkBusy ? 'Unlinking…' : 'Unlink Telegram'}</button>
             </>
           ) : (
             <>
               <p className="muted">Link your Telegram account to receive flood alerts as messages.</p>
-              {!link && <button className="btn primary" onClick={startLink}>Link Telegram</button>}
+              {!link && <button className="btn primary" disabled={linkBusy} onClick={startLink}>{linkBusy ? 'Linking…' : 'Link Telegram'}</button>}
               {link && !link.telegramConfigured && <div className="banner info">Telegram alerts are not switched on for this system yet. Ask your administrator to set the bot token.</div>}
               {link && link.telegramConfigured && (
                 <div className="banner info">
